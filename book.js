@@ -14,7 +14,7 @@ try {
   const url = (b, hash) => `book.html?b=${trip}/${b.id}${hash ? '#' + hash : ''}`;
   const host = found.into && books.find((b) => b.id === found.into.book);
   const links = {
-    parts: books.filter((b) => b.into?.book === book).map((b) => ({ ...b.into, kind: b.kind, title: b.title, href: url(b) })),
+    parts: books.filter((b) => b.into?.book === book).map((b) => ({ ...b.into, id: b.id, kind: b.kind, title: b.title, href: url(b) })),
     back: host && { href: url(host, found.into.back), label: host.kind },
   };
   // 図鑑自身のスクリプトからも使えるように、<head>の先頭で渡す
