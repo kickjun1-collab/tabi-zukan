@@ -58,8 +58,8 @@
   function restore() {
     var state = read('__checks') || {};
     var all = boxes(), old = Object.keys(state);
-    // 図鑑が作り直されて目印が変わっても、数が同じなら並び順で記録を引き継ぐ
-    var byOrder = old.length === all.length && !all.some(function (b, i) { return key(b, i) in state; });
+    // 図鑑が作り直されて目印が変わっても、並び順で記録を引き継ぐ（後ろに足した分は、まだのまま）
+    var byOrder = old.length > 0 && old.length <= all.length && !all.some(function (b, i) { return key(b, i) in state; });
     all.forEach(function (b, i) {
       var v = state[byOrder ? old[i] : key(b, i)];
       if (typeof v === 'boolean' && v !== b.checked) {
