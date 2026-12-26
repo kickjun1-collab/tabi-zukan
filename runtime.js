@@ -28,8 +28,11 @@
   }
   function restore() {
     var state = read('__checks') || {};
-    boxes().forEach(function (b, i) {
-      var v = state[key(b, i)];
+    var all = boxes(), old = Object.keys(state);
+    // 図鑑が作り直されて目印が変わっても、数が同じなら並び順で記録を引き継ぐ
+    var byOrder = old.length === all.length && !all.some(function (b, i) { return key(b, i) in state; });
+    all.forEach(function (b, i) {
+      var v = state[byOrder ? old[i] : key(b, i)];
       if (typeof v === 'boolean' && v !== b.checked) {
         b.checked = v;
         b.dispatchEvent(new Event('input', { bubbles: true }));
@@ -41,8 +44,8 @@
     ready = true;
     save();
     var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (target) target.scrollIntoView();
-    else if (read('__y')) scrollTo(0, read('__y'));
+    if (target) target.scrollIntoView({ behavior: 'instant' });
+    else if (read('__y')) scrollTo({ top: read('__y'), behavior: 'instant' });
   }
   function leave() { save(); if (ready) write('__y', Math.round(scrollY)); }
   document.addEventListener('change', save);
