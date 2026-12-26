@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>旅の図鑑</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅の図鑑">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6efe2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1a1714" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <h1>旅の図鑑</h1>
+  <form id="lock" hidden>
+    <label for="phrase">家族のあいことば</label>
+    <input id="phrase" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+    <button>ひらく</button>
+    <p id="lockmsg" role="alert"></p>
+    <p class="sub">入力は、この端末で最初の1回だけです。</p>
+  </form>
+  <div id="shelf"></div>
+  <section id="state" hidden>
+    <p id="offline" role="status">オフライン用の保存を確かめています…</p>
+    <button id="check" type="button">最新版を確かめる</button>
+  </section>
+  <section id="install" hidden>
+    <h2>ホーム画面に追加してください</h2>
+    <ol>
+      <li>Safariの共有ボタン（見当たらないときは「…」の中）を押す</li>
+      <li>「ホーム画面に追加」を選び、「追加」を押す</li>
+      <li>できたアイコンから開き、あいことばをもう一度入れる</li>
+      <li>「オフライン準備OK」と出るまで待つ</li>
+    </ol>
+    <p>圏外で使うには、アイコンから開いた画面での準備が必要です（Safariとは保存場所が別のため）。</p>
+    <button id="copy" type="button">あいことばをコピー</button>
+  </section>
+  <noscript>このアプリにはJavaScriptが必要です。</noscript>
+</main>
+<script type="module" src="shelf.js"></script>
+</body>
+</html>

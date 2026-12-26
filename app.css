@@ -1,0 +1,25 @@
+:root{--bg:#f6efe2;--ink:#2c2520;--mut:#6d6258;--card:#fffdf8;--line:#dfd3be;--acc:#a4431f;--ok:#256b4f}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1714;--ink:#eee5d8;--mut:#b0a495;--card:#26211d;--line:#443a30;--acc:#f0956c;--ok:#7fd0ac}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:62rem;margin:auto;padding:1.4rem max(1.1rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1.1rem,env(safe-area-inset-left))}
+h1,h2{font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;line-height:1.35}
+h1{font-size:2rem;margin:.2rem 0 1.2rem}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:.4rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#lock{max-width:24rem;display:grid;gap:.6rem}
+#lock input{min-height:48px;padding:.4rem .9rem;border:1px solid var(--mut);border-radius:12px;background:var(--card);letter-spacing:.06em}
+#lock button{background:#a4431f;border-color:#a4431f;color:#fff}
+#lockmsg{color:var(--acc);margin:0;min-height:1.7em}.sub{color:var(--mut);font-size:.85rem;margin:0}
+#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.4rem}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;max-width:36rem}
+.trip svg,.trip>img{display:block;width:100%;height:9.5rem;object-fit:cover}
+.trip header{padding:1rem 1.1rem .4rem}.trip h2{margin:0;font-size:1.6rem}.trip header p{margin:.1rem 0;color:var(--mut);font-size:.88rem}
+.book{display:grid;grid-template-columns:1fr auto;gap:0 .8rem;align-items:center;padding:.9rem 1.1rem;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.book b{grid-column:1;font-size:1.05rem}.book span{grid-column:1;color:var(--mut);font-size:.88rem;line-height:1.5}.book i{grid-column:2;grid-row:1/4;color:var(--acc);font-size:1.5rem;font-style:normal}
+.book progress{grid-column:1;width:100%;height:.5rem;accent-color:var(--ok);margin-top:.5rem}
+#state,#install{margin-top:1.6rem;font-size:.92rem}#state{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}#state p{margin:0}#offline.ok{color:var(--ok);font-weight:700}
+#install{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem}#install h2{margin:0;font-size:1.2rem}#install ol{padding-left:1.4em}

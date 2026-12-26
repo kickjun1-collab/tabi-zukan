@@ -1,0 +1,66 @@
+// すべての図鑑の末尾に差し込む小さな部品。
+// 本棚へ戻るボタン、チェックの保存、読みかけの位置、圏外での外部リンクの案内を受け持つ。
+(function () {
+  var host = document.createElement('div');
+  var root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = '<style>a,p{position:fixed;z-index:2147483647;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));font:700 15px/1.5 system-ui,sans-serif;color:#fff;background:rgba(35,30,27,.88);border-radius:99px;margin:0}a{padding:11px 18px;text-decoration:none}p{right:12px;bottom:calc(70px + env(safe-area-inset-bottom));padding:12px 18px;border-radius:14px}p:empty{display:none}@media print{a,p{display:none}}</style><a href="./">‹ 本棚</a><p role="status"></p>';
+  document.body.appendChild(host);
+  var toast = root.querySelector('p'), timer;
+  function say(t) {
+    toast.textContent = t;
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.textContent = ''; }, 5000);
+  }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { say('記録を保存できませんでした。端末の空き容量を確かめてください。'); } }
+
+  function boxes() { return [].slice.call(document.querySelectorAll('input[type=checkbox],input[type=radio]')); }
+  function key(b, i) { return b.id || (b.name ? b.name + '=' + b.value + '#' + i : '#' + i); }
+  function quizzes() { return [].slice.call(document.querySelectorAll('details')).filter(function (d) { return /クイズ/.test((d.querySelector('summary') || d).textContent); }); }
+  var ready = false;
+  function save() {
+    if (!ready) return;
+    var all = boxes(), state = {}, checks = all.filter(function (b) { return b.type === 'checkbox'; });
+    all.forEach(function (b, i) { state[key(b, i)] = b.checked; });
+    if (all.length) write('__checks', state);
+    write('__progress', { done: checks.filter(function (b) { return b.checked; }).length, total: checks.length, quiz: quizzes().filter(function (d) { return d.open; }).length, quizTotal: quizzes().length });
+    if (quizzes().length) write('__quiz', quizzes().map(function (d) { return d.open; }));
+  }
+  function restore() {
+    var state = read('__checks') || {};
+    boxes().forEach(function (b, i) {
+      var v = state[key(b, i)];
+      if (typeof v === 'boolean' && v !== b.checked) {
+        b.checked = v;
+        b.dispatchEvent(new Event('input', { bubbles: true }));
+        b.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    var quiz = read('__quiz') || [];
+    quizzes().forEach(function (d, i) { if (quiz[i]) d.open = true; });
+    ready = true;
+    save();
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView();
+    else if (read('__y')) scrollTo(0, read('__y'));
+  }
+  function leave() { save(); if (ready) write('__y', Math.round(scrollY)); }
+  document.addEventListener('change', save);
+  document.addEventListener('toggle', save, true); // toggleは上に伝わらないので捕捉側で受ける
+  document.addEventListener('click', function () { setTimeout(save, 0); }); // リセットボタンなど
+  addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (a && /^https?:/.test(a.getAttribute('href')) && !navigator.onLine) {
+      e.preventDefault();
+      say('いまは圏外です。このリンクは電波のある場所で開けます。');
+    }
+  });
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () { say('新しい版を保存しました。次に開くと切り替わります。'); });
+  }
+  if (document.readyState === 'complete') setTimeout(restore, 0);
+  else addEventListener('load', function () { setTimeout(restore, 0); });
+})();
