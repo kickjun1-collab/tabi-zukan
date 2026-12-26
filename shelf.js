@@ -22,13 +22,20 @@ function cover(trip) {
   return s;
 }
 
-function progress(id) {
-  try {
-    const p = JSON.parse(localStorage.getItem(bookPrefix(id) + '__progress'));
-    return p && (p.total || p.quizTotal) ? p : null;
-  } catch {
-    return null;
+// 図鑑と、その中に入っている部品（into）の達成数を合わせる。まだ開いていなければ何も出さない。
+function progress(trip, book) {
+  const sum = { done: 0, total: 0, quiz: 0, quizTotal: 0 };
+  let opened = false;
+  for (const b of trip.books.filter((x) => x === book || x.into?.book === book.id)) {
+    let p = null;
+    try {
+      p = JSON.parse(localStorage.getItem(bookPrefix(`${trip.id}/${b.id}`) + '__progress'));
+    } catch { /* 壊れた記録は、まだ開いていないものとして扱う */ }
+    opened ||= !!p;
+    p ||= { total: b.checks };
+    for (const k in sum) sum[k] += p[k] || 0;
   }
+  return opened && (sum.total || sum.quizTotal) ? sum : null;
 }
 
 function draw(trips) {
@@ -36,11 +43,11 @@ function draw(trips) {
     cover(t),
     el('header', {}, el('h2', { textContent: t.title }), el('p', { textContent: [t.subtitle, t.dates].filter(Boolean).join('　') }),
       el('p', { textContent: `内容の更新日 ${t.updated}` })),
-    ...t.books.map((b) => {
+    ...t.books.filter((b) => !b.into).map((b) => {
       const id = `${t.id}/${b.id}`;
       const a = el('a', { className: 'book', href: `book.html?b=${id}` },
         el('b', { textContent: b.kind }), el('span', { textContent: b.title }), el('i', { textContent: '›', ariaHidden: 'true' }));
-      const p = progress(id);
+      const p = progress(t, b);
       if (p) {
         a.append(el('span', { textContent: [p.total && `ミッション ${p.done}/${p.total}`, p.quizTotal && `クイズ ${p.quiz}/${p.quizTotal}`].filter(Boolean).join('　') }),
           el('progress', { value: p.done + p.quiz, max: p.total + p.quizTotal, ariaLabel: 'ミッションとクイズの達成数' }));
