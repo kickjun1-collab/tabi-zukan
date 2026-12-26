@@ -17,6 +17,7 @@
       var box = document.createElement('div'), r = box.attachShadow({ mode: 'open' });
       r.innerHTML = '<style>a{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:20px;background:#0f6b68;color:#fff;text-decoration:none;font-weight:700;line-height:1.5}a:focus-visible{outline:4px solid #ffb43b;outline-offset:3px}i{font-size:40px;font-style:normal}b{display:block;font-size:1.1em}span{flex:1}small{font-size:.8em}</style><a><i aria-hidden="true"></i><span><small></small><b></b></span><em aria-hidden="true">›</em></a>';
       r.querySelector('a').href = p.href;
+      if (p.color) r.querySelector('a').style.background = p.color;
       r.querySelector('i').textContent = p.icon || '';
       r.querySelector('small').textContent = p.kind;
       r.querySelector('b').textContent = p.title;
