@@ -23,3 +23,9 @@ button{min-height:44px;padding:.4rem 1.2rem;border:1px solid var(--line);border-
 .book progress{grid-column:1;width:100%;height:.5rem;accent-color:var(--ok);margin-top:.5rem}
 #state,#install{margin-top:1.6rem;font-size:.92rem}#state{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}#state p{margin:0}#offline.ok{color:var(--ok);font-weight:700}
 #install{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem}#install h2{margin:0;font-size:1.2rem}#install ol{padding-left:1.4em}
+
+#today{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 1.4rem;padding:.9rem 1.1rem;max-width:36rem}#today h2{margin:0 0 .3rem;font-size:1.15rem}
+.row{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;gap:0 .7rem;padding:.55rem 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;align-items:baseline}
+.row time{font-weight:700;font-variant-numeric:tabular-nums;font-size:.95rem}.row b{display:block;line-height:1.4}a.row b::after{content:" ›";color:var(--acc)}.row small{display:block;color:var(--mut);font-size:.82rem;line-height:1.5}.row i{font-style:normal;font-size:.78rem;font-weight:700;color:var(--acc)}
+.row.cur{border:2px solid var(--ok);border-radius:12px;padding:.55rem .7rem;margin:.2rem -.7rem}.row.cur i{color:var(--ok)}.row.cur+.row{border-top:0}
+#today summary{padding:.6rem 0;cursor:pointer;color:var(--acc);font-weight:700;font-size:.92rem}

@@ -56,12 +56,46 @@ function draw(trips) {
     }))));
 }
 
+// ---- 旅行の前日から最終日まで、いまの予定と次の3つを出す（時刻は端末の時計） ----
+let plans = [];
+function today() {
+  const box = $('today'), now = new Date(), day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const when = (x) => new Date(x.at[0], x.at[1] - 1, x.at[2], x.at[3], x.at[4]);
+  const p = plans.find(({ list }) => day(now) >= day(when(list[0])) - 864e5 * 1.1 && day(now) <= day(when(list.at(-1))));
+  box.hidden = !p;
+  if (!p) return;
+  const wide = box.querySelector('details')?.open;
+  const next = p.list.findIndex((x) => when(x) > now), from = next < 0 ? p.list.length : next;
+  const cur = from > 0 && day(when(p.list[from - 1])) === day(now) ? p.list[from - 1] : null;
+  const row = (x, tag) => {
+    const n = el(x.to ? 'a' : 'div', { className: 'row' + (tag === 'いま' ? ' cur' : '') }, el('time', { textContent: x.time }),
+      el('span', {}, el('b', { textContent: x.name }), ...(x.note ? [el('small', { textContent: x.note })] : [])), el('i', { textContent: tag }));
+    if (x.to) n.href = `book.html?b=${p.book}#${x.to}`;
+    return n;
+  };
+  const label = (x) => {
+    const gap = Math.round((day(when(x)) - day(now)) / 864e5);
+    return gap === 0 ? '' : gap === 1 ? 'あす' : `${x.at[1]}/${x.at[2]}`;
+  };
+  const soon = p.list.slice(from, from + 3), base = soon[0] || cur;
+  const all = p.list.filter((x) => day(when(x)) === day(when(cur || base)));
+  box.replaceChildren(el('h2', { textContent: '🧭 いまの予定' }), ...(cur ? [row(cur, 'いま')] : []),
+    ...soon.map((x, i) => row(x, label(x) || (i ? '' : 'つぎ'))),
+    el('details', { open: !!wide }, el('summary', { textContent: `${all[0].at[1]}/${all[0].at[2]} の予定をぜんぶ見る` }), ...all.map((x) => row(x, x === cur ? 'いま' : ''))),
+    el('p', { className: 'sub', textContent: '予定表の時刻で表示しています。場所を押すと、解説が開きます。' }));
+}
+setInterval(today, 30000);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && today());
+
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 async function show() {
   try {
-    draw(await catalog());
+    const trips = await catalog();
+    draw(trips);
+    plans = trips.flatMap((t) => t.plan || []);
+    today();
     $('lock').hidden = true;
     $('state').hidden = false;
     $('install').hidden = standalone() || !isApple;
