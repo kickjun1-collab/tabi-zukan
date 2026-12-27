@@ -83,6 +83,11 @@
   addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
 
+  // 地図のボタン（data-map="緯度,経度"）は、iPhone・iPadではGoogleマップのアプリを直接開く。圏外でも開ける
+  if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+    document.querySelectorAll('a[data-map]').forEach(function (a) { a.href = 'comgooglemaps://?daddr=' + a.dataset.map + '&directionsmode=driving'; });
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (a && /^https?:/.test(a.getAttribute('href')) && !navigator.onLine) {

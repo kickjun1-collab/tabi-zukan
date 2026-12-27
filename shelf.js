@@ -68,10 +68,11 @@ function today() {
   const next = p.list.findIndex((x) => when(x) > now), from = next < 0 ? p.list.length : next;
   const cur = from > 0 && day(when(p.list[from - 1])) === day(now) ? p.list[from - 1] : null;
   const row = (x, tag) => {
-    const n = el(x.to ? 'a' : 'div', { className: 'row' + (tag === 'いま' ? ' cur' : '') }, el('time', { textContent: x.time }),
+    const n = el(x.to ? 'a' : 'div', { className: 'row' }, el('time', { textContent: x.time }),
       el('span', {}, el('b', { textContent: x.name }), ...(x.note ? [el('small', { textContent: x.note })] : [])), el('i', { textContent: tag }));
     if (x.to) n.href = `book.html?b=${p.book}#${x.to}`;
-    return n;
+    return el('div', { className: 'line' + (tag === 'いま' ? ' cur' : '') }, n, ...(x.maps.length ? [el('div', { className: 'navs' },
+      ...x.maps.map(([at, label]) => el('a', { className: 'nav', href: mapUrl(at), textContent: label, ariaLabel: `${label}（Googleマップで経路を開く）` })))] : []));
   };
   const label = (x) => {
     const gap = Math.round((day(when(x)) - day(now)) / 864e5);
@@ -82,10 +83,13 @@ function today() {
   box.replaceChildren(el('h2', { textContent: '🧭 いまの予定' }), ...(cur ? [row(cur, 'いま')] : []),
     ...soon.map((x, i) => row(x, label(x) || (i ? '' : 'つぎ'))),
     el('details', { open: !!wide }, el('summary', { textContent: `${all[0].at[1]}/${all[0].at[2]} の予定をぜんぶ見る` }), ...all.map((x) => row(x, x === cur ? 'いま' : ''))),
-    el('p', { className: 'sub', textContent: '予定表の時刻で表示しています。場所を押すと、解説が開きます。' }));
+    el('p', { className: 'sub', textContent: '予定表の時刻で表示しています。場所を押すと、解説が開きます。🚗を押すと、Googleマップの経路が開きます（アプリが必要）。' }));
 }
 setInterval(today, 30000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && today());
+
+// iPhone・iPadはアプリを直接開く。https のリンクと違い、圏外でも開ける（runtime.js にも同じ変換がある）
+const mapUrl = (at) => (isApple ? `comgooglemaps://?daddr=${at}&directionsmode=driving` : `https://www.google.com/maps/dir/?api=1&destination=${at}&travelmode=driving`);
 
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
